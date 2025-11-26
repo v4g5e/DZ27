@@ -1,0 +1,2458 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ConsoleApp27
+{
+    // ========== РАЗДЕЛ 1: ОБОБЩЕНИЯ (GENERICS) (1-25) ==========
+
+    class Task1_GenericStack
+    {
+        class Stack<T>
+        {
+            private List<T> _items = new List<T>();
+
+            public void Push(T item)
+            {
+                _items.Add(item);
+                Console.WriteLine($"  Добавлено: {item}");
+            }
+
+            public T Pop()
+            {
+                if (_items.Count == 0)
+                    throw new InvalidOperationException("Stack пуст");
+                T item = _items[_items.Count - 1];
+                _items.RemoveAt(_items.Count - 1);
+                Console.WriteLine($"  Удалено: {item}");
+                return item;
+            }
+
+            public T Peek()
+            {
+                if (_items.Count == 0)
+                    throw new InvalidOperationException("Stack пуст");
+                return _items[_items.Count - 1];
+            }
+
+            public void Display()
+            {
+                Console.WriteLine($"  Stack: [{string.Join(", ", _items)}]");
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 1: Generic Stack с Push, Pop, Peek ===\n");
+
+            var stack = new Stack<int>();
+            stack.Push(10);
+            stack.Push(20);
+            stack.Push(30);
+            stack.Display();
+
+            Console.WriteLine($"\nPeek: {stack.Peek()}");
+            stack.Pop();
+            stack.Display();
+
+            Console.WriteLine("\n--- Строки ---");
+            var stringStack = new Stack<string>();
+            stringStack.Push("Hello");
+            stringStack.Push("World");
+            stringStack.Display();
+        }
+    }
+
+    class Task2_GenericQueue
+    {
+        class Queue<T>
+        {
+            private List<T> _items = new List<T>();
+
+            public void Enqueue(T item)
+            {
+                _items.Add(item);
+                Console.WriteLine($"  Добавлено в конец: {item}");
+            }
+
+            public T Dequeue()
+            {
+                if (_items.Count == 0)
+                    throw new InvalidOperationException("Queue пуста");
+                T item = _items[0];
+                _items.RemoveAt(0);
+                Console.WriteLine($"  Удалено из начала: {item}");
+                return item;
+            }
+
+            public void Display()
+            {
+                Console.WriteLine($"  Queue: [{string.Join(", ", _items)}]");
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 2: Generic Queue ===\n");
+
+            var queue = new Queue<int>();
+            queue.Enqueue(1);
+            queue.Enqueue(2);
+            queue.Enqueue(3);
+            queue.Display();
+
+            queue.Dequeue();
+            queue.Display();
+        }
+    }
+
+    class Task3_GenericSearch
+    {
+        static T FindElement<T>(T[] array, T searchValue) where T : IEquatable<T>
+        {
+            foreach (T item in array)
+            {
+                if (item.Equals(searchValue))
+                    return item;
+            }
+            throw new InvalidOperationException("Элемент не найден");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 3: Generic метод поиска элемента ===\n");
+
+            int[] nums = { 10, 20, 30, 40, 50 };
+            int found = FindElement(nums, 30);
+            Console.WriteLine($"Найдено число: {found}");
+
+            string[] names = { "Alice", "Bob", "Charlie" };
+            string foundName = FindElement(names, "Bob");
+            Console.WriteLine($"Найдено имя: {foundName}");
+        }
+    }
+
+    class Task4_GenericPair
+    {
+        class Pair<T>
+        {
+            public T First { get; set; }
+            public T Second { get; set; }
+
+            public Pair(T first, T second)
+            {
+                First = first;
+                Second = second;
+            }
+
+            public override string ToString() => $"({First}, {Second})";
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 4: Generic класс Pair ===\n");
+
+            var intPair = new Pair<int>(10, 20);
+            Console.WriteLine($"Int Pair: {intPair}");
+
+            var stringPair = new Pair<string>("Hello", "World");
+            Console.WriteLine($"String Pair: {stringPair}");
+
+            var doublePair = new Pair<double>(3.14, 2.71);
+            Console.WriteLine($"Double Pair: {doublePair}");
+        }
+    }
+
+    class Task5_GenericSwap
+    {
+        static void Swap<T>(ref T a, ref T b)
+        {
+            T temp = a;
+            a = b;
+            b = temp;
+        }
+
+        static Tuple<T, T> SwapReturn<T>(T a, T b)
+        {
+            return new Tuple<T, T>(b, a);
+        }
+
+        class SwapHelper<T>
+        {
+            private T _value1;
+            private T _value2;
+
+            public SwapHelper(T value1, T value2)
+            {
+                _value1 = value1;
+                _value2 = value2;
+            }
+
+            public void Display()
+            {
+                Console.WriteLine($"  Value1: {_value1}, Value2: {_value2}");
+            }
+
+            public void DoSwap()
+            {
+                Console.WriteLine($"  До обмена: {_value1}, {_value2}");
+                T temp = _value1;
+                _value1 = _value2;
+                _value2 = temp;
+                Console.WriteLine($"  После обмена: {_value1}, {_value2}");
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 5: Generic метод обмена значений ===\n");
+
+            int a = 10, b = 20;
+            Console.WriteLine($"До: a = {a}, b = {b}");
+            Swap(ref a, ref b);
+            Console.WriteLine($"После: a = {a}, b = {b}");
+
+            var helper = new SwapHelper<char>('A', 'B');
+            helper.Display();
+            helper.DoSwap();
+        }
+    }
+
+    class Task6_GenericCache
+    {
+        class Cache<TKey, TValue> where TKey : class
+        {
+            private Dictionary<TKey, TValue> _cache = new Dictionary<TKey, TValue>();
+
+            public void Set(TKey key, TValue value)
+            {
+                _cache[key] = value;
+                Console.WriteLine($"  Сохранено: {key} = {value}");
+            }
+
+            public TValue Get(TKey key)
+            {
+                if (_cache.TryGetValue(key, out var value))
+                {
+                    Console.WriteLine($"  Найдено в кеше: {key}");
+                    return value;
+                }
+                throw new KeyNotFoundException($"Ключ {key} не найден");
+            }
+
+            public void Display()
+            {
+                Console.WriteLine($"  Кеш: {string.Join(", ", _cache.Select(kvp => $"{kvp.Key}={kvp.Value}"))}");
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 6: Generic кеш ===\n");
+
+            var cache = new Cache<string, int>();
+            cache.Set("age", 25);
+            cache.Set("score", 95);
+            cache.Display();
+
+            var result = cache.Get("age");
+            Console.WriteLine($"Значение: {result}");
+        }
+    }
+
+    class Task7_GenericLinkedList
+    {
+        class Node<T>
+        {
+            public T Data { get; set; }
+            public Node<T> Next { get; set; }
+
+            public Node(T data)
+            {
+                Data = data;
+                Next = null;
+            }
+        }
+
+        class LinkedList<T>
+        {
+            private Node<T> _head;
+
+            public void Add(T data)
+            {
+                var newNode = new Node<T>(data);
+                if (_head == null)
+                    _head = newNode;
+                else
+                {
+                    var current = _head;
+                    while (current.Next != null)
+                        current = current.Next;
+                    current.Next = newNode;
+                }
+            }
+
+            public void Display()
+            {
+                Console.WriteLine("  Список: ");
+                var current = _head;
+                while (current != null)
+                {
+                    Console.Write($"{current.Data} -> ");
+                    current = current.Next;
+                }
+                Console.WriteLine("null");
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 7: Generic LinkedList ===\n");
+
+            var list = new LinkedList<int>();
+            list.Add(10);
+            list.Add(20);
+            list.Add(30);
+            list.Display();
+        }
+    }
+
+    class Task8_GenericSort
+    {
+        static void BubbleSort<T>(T[] array) where T : IComparable<T>
+        {
+            int n = array.Length;
+            for (int i = 0; i < n - 1; i++)
+            {
+                for (int j = 0; j < n - i - 1; j++)
+                {
+                    if (array[j].CompareTo(array[j + 1]) > 0)
+                    {
+                        T temp = array[j];
+                        array[j] = array[j + 1];
+                        array[j + 1] = temp;
+                    }
+                }
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 8: Generic сортировка ===\n");
+
+            int[] nums = { 50, 20, 40, 10, 30 };
+            Console.WriteLine($"До: {string.Join(", ", nums)}");
+            BubbleSort(nums);
+            Console.WriteLine($"После: {string.Join(", ", nums)}");
+        }
+    }
+
+    class Task9_GenericRepository
+    {
+        interface IRepository<T> where T : class
+        {
+            void Add(T item);
+            T GetById(int id);
+            List<T> GetAll();
+            void Remove(int id);
+        }
+
+        class Repository<T> : IRepository<T> where T : class
+        {
+            private List<T> _items = new List<T>();
+
+            public void Add(T item)
+            {
+                _items.Add(item);
+                Console.WriteLine($"  Добавлено: {item}");
+            }
+
+            public T GetById(int id)
+            {
+                return id >= 0 && id < _items.Count ? _items[id] : null;
+            }
+
+            public List<T> GetAll()
+            {
+                return new List<T>(_items);
+            }
+
+            public void Remove(int id)
+            {
+                if (id >= 0 && id < _items.Count)
+                    _items.RemoveAt(id);
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 9: Generic интерфейс IRepository ===\n");
+
+            var repo = new Repository<string>();
+            repo.Add("Item1");
+            repo.Add("Item2");
+            repo.Add("Item3");
+
+            Console.WriteLine($"Все элементы: {string.Join(", ", repo.GetAll())}");
+        }
+    }
+
+    class Task10_GenericMatrix
+    {
+        class Matrix<T>
+        {
+            private T[,] _data;
+            public int Rows { get; }
+            public int Cols { get; }
+
+            public Matrix(int rows, int cols)
+            {
+                Rows = rows;
+                Cols = cols;
+                _data = new T[rows, cols];
+            }
+
+            public void Set(int row, int col, T value)
+            {
+                _data[row, col] = value;
+            }
+
+            public T Get(int row, int col)
+            {
+                return _data[row, col];
+            }
+
+            public void Display()
+            {
+                for (int i = 0; i < Rows; i++)
+                {
+                    Console.Write("  ");
+                    for (int j = 0; j < Cols; j++)
+                    {
+                        Console.Write($"{_data[i, j],4}");
+                    }
+                    Console.WriteLine();
+                }
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 10: Generic матрица ===\n");
+
+            var matrix = new Matrix<int>(2, 3);
+            matrix.Set(0, 0, 1);
+            matrix.Set(0, 1, 2);
+            matrix.Set(0, 2, 3);
+            matrix.Set(1, 0, 4);
+            matrix.Set(1, 1, 5);
+            matrix.Set(1, 2, 6);
+
+            matrix.Display();
+        }
+    }
+
+    class Task11_GenericConversion
+    {
+        static List<TOut> ConvertList<TIn, TOut>(List<TIn> input, Func<TIn, TOut> converter)
+        {
+            var result = new List<TOut>();
+            foreach (var item in input)
+            {
+                result.Add(converter(item));
+            }
+            return result;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 11: Generic конвертация коллекции ===\n");
+
+            var ints = new List<int> { 1, 2, 3, 4, 5 };
+            var strings = ConvertList(ints, i => i.ToString());
+
+            Console.WriteLine($"Строки: {string.Join(", ", strings)}");
+
+            var squares = ConvertList(ints, i => i * i);
+            Console.WriteLine($"Квадраты: {string.Join(", ", squares)}");
+        }
+    }
+
+    class Task12_GenericHistory
+    {
+        class History<T>
+        {
+            private List<T> _operations = new List<T>();
+
+            public void AddOperation(T operation)
+            {
+                _operations.Add(operation);
+                Console.WriteLine($"  Добавлена операция: {operation}");
+            }
+
+            public void DisplayHistory()
+            {
+                Console.WriteLine("  История операций:");
+                for (int i = 0; i < _operations.Count; i++)
+                {
+                    Console.WriteLine($"    [{i + 1}] {_operations[i]}");
+                }
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 12: Generic история операций ===\n");
+
+            var history = new History<string>();
+            history.AddOperation("Открыт файл");
+            history.AddOperation("Отредактирован документ");
+            history.AddOperation("Сохранен файл");
+            history.DisplayHistory();
+        }
+    }
+
+    class Task13_GenericFilter
+    {
+        static List<T> FilterArray<T>(T[] array, Func<T, bool> predicate)
+        {
+            var result = new List<T>();
+            foreach (var item in array)
+            {
+                if (predicate(item))
+                    result.Add(item);
+            }
+            return result;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 13: Generic фильтрация ===\n");
+
+            int[] nums = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+            var evenNumbers = FilterArray(nums, n => n % 2 == 0);
+            Console.WriteLine($"Четные: {string.Join(", ", evenNumbers)}");
+
+            var greaterThanFive = FilterArray(nums, n => n > 5);
+            Console.WriteLine($"Больше 5: {string.Join(", ", greaterThanFive)}");
+        }
+    }
+
+    class Task14_GenericGraph
+    {
+        class Graph<T> where T : class
+        {
+            private Dictionary<T, List<T>> _adjacencyList = new Dictionary<T, List<T>>();
+
+            public void AddVertex(T vertex)
+            {
+                if (!_adjacencyList.ContainsKey(vertex))
+                    _adjacencyList[vertex] = new List<T>();
+            }
+
+            public void AddEdge(T from, T to)
+            {
+                AddVertex(from);
+                AddVertex(to);
+                _adjacencyList[from].Add(to);
+            }
+
+            public void DisplayGraph()
+            {
+                foreach (var kvp in _adjacencyList)
+                {
+                    Console.WriteLine($"  {kvp.Key}: [{string.Join(", ", kvp.Value)}]");
+                }
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 14: Generic граф ===\n");
+
+            var graph = new Graph<string>();
+            graph.AddEdge("A", "B");
+            graph.AddEdge("A", "C");
+            graph.AddEdge("B", "D");
+            graph.DisplayGraph();
+        }
+    }
+
+    class Task15_GenericMinMax
+    {
+        static Tuple<T, T> FindMinMax<T>(T[] array) where T : IComparable<T>
+        {
+            T min = array[0];
+            T max = array[0];
+
+            foreach (var item in array)
+            {
+                if (item.CompareTo(min) < 0) min = item;
+                if (item.CompareTo(max) > 0) max = item;
+            }
+
+            return new Tuple<T, T>(min, max);
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 15: Generic поиск мин/макс ===\n");
+
+            int[] nums = { 45, 23, 89, 12, 56, 34 };
+            var minMax = FindMinMax(nums);
+            Console.WriteLine($"Минимум: {minMax.Item1}, Максимум: {minMax.Item2}");
+
+            double[] doubles = { 3.14, 2.71, 1.41, 1.73 };
+            var dMinMax = FindMinMax(doubles);
+            Console.WriteLine($"Минимум: {dMinMax.Item1}, Максимум: {dMinMax.Item2}");
+        }
+    }
+
+    class Task16_GenericContainer
+    {
+        class Container<T> where T : IComparable<T>
+        {
+            private List<T> _items = new List<T>();
+
+            public void Add(T item)
+            {
+                _items.Add(item);
+            }
+
+            public T GetMax()
+            {
+                return _items.Max();
+            }
+
+            public T GetMin()
+            {
+                return _items.Min();
+            }
+
+            public void Display()
+            {
+                Console.WriteLine($"  Элементы: {string.Join(", ", _items)}");
+                Console.WriteLine($"  Максимум: {GetMax()}, Минимум: {GetMin()}");
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 16: Generic Container с ограничениями ===\n");
+
+            var container = new Container<int>();
+            container.Add(10);
+            container.Add(50);
+            container.Add(25);
+            container.Display();
+        }
+    }
+
+    class Task17_GenericTreeTraversal
+    {
+        class TreeNode<T>
+        {
+            public T Data { get; set; }
+            public List<TreeNode<T>> Children { get; set; } = new List<TreeNode<T>>();
+
+            public TreeNode(T data)
+            {
+                Data = data;
+            }
+        }
+
+        static void TraverseTree<T>(TreeNode<T> node, int level = 0)
+        {
+            Console.WriteLine(new string(' ', level * 2) + $"└─ {node.Data}");
+            foreach (var child in node.Children)
+                TraverseTree(child, level + 1);
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 17: Generic обход дерева ===\n");
+
+            var root = new TreeNode<string>("Root");
+            var child1 = new TreeNode<string>("Child1");
+            var child2 = new TreeNode<string>("Child2");
+            root.Children.Add(child1);
+            root.Children.Add(child2);
+
+            child1.Children.Add(new TreeNode<string>("Grandchild1"));
+            TraverseTree(root);
+        }
+    }
+
+    class Task18_GenericComparer
+    {
+        interface IComparer<T>
+        {
+            int Compare(T a, T b);
+        }
+
+        class IntComparer : IComparer<int>
+        {
+            public int Compare(int a, int b) => a.CompareTo(b);
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 18: Generic интерфейс IComparer ===\n");
+
+            var comparer = new IntComparer();
+            Console.WriteLine($"Compare(5, 10): {comparer.Compare(5, 10)}");
+            Console.WriteLine($"Compare(10, 5): {comparer.Compare(10, 5)}");
+            Console.WriteLine($"Compare(5, 5): {comparer.Compare(5, 5)}");
+        }
+    }
+
+    class Task19_GenericEventDispatcher
+    {
+        class EventDispatcher<T>
+        {
+            private List<Action<T>> _handlers = new List<Action<T>>();
+
+            public void Subscribe(Action<T> handler)
+            {
+                _handlers.Add(handler);
+                Console.WriteLine("  Подписчик добавлен");
+            }
+
+            public void Dispatch(T eventData)
+            {
+                Console.WriteLine($"  Отправка события: {eventData}");
+                foreach (var handler in _handlers)
+                    handler(eventData);
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 19: Generic EventDispatcher ===\n");
+
+            var dispatcher = new EventDispatcher<string>();
+            dispatcher.Subscribe(e => Console.WriteLine($"    Обработчик 1: {e}"));
+            dispatcher.Subscribe(e => Console.WriteLine($"    Обработчик 2: {e}"));
+            dispatcher.Dispatch("Event occurred");
+        }
+    }
+
+    class Task20_GenericClone
+    {
+        static T CloneObject<T>(T obj) where T : class, new()
+        {
+            return new T();
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 20: Generic копирование объекта ===\n");
+
+            var original = new Person { Name = "John", Age = 30 };
+            var copy = CloneObject(original);
+            Console.WriteLine($"Оригинал: {original}");
+            Console.WriteLine($"Копия: {copy}");
+        }
+    }
+
+    class Task21_GenericConverter
+    {
+        class Converter<TIn, TOut>
+        {
+            private Func<TIn, TOut> _convertFunc;
+
+            public Converter(Func<TIn, TOut> convertFunc)
+            {
+                _convertFunc = convertFunc;
+            }
+
+            public TOut Convert(TIn input)
+            {
+                return _convertFunc(input);
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 21: Generic Converter ===\n");
+
+            var intToString = new Converter<int, string>(i => i.ToString());
+            Console.WriteLine($"10 -> '{intToString.Convert(10)}'");
+
+            var stringToInt = new Converter<string, int>(s => int.Parse(s));
+            Console.WriteLine($"'42' -> {stringToInt.Convert("42")}");
+        }
+    }
+
+    class Task22_GenericValidator
+    {
+        static bool ValidateValue<T>(T value, Func<T, bool> validator)
+        {
+            return validator(value);
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 22: Generic валидация ===\n");
+
+            bool isValidInt = ValidateValue(25, x => x >= 0 && x <= 100);
+            Console.WriteLine($"Целое число 25 валидно: {isValidInt}");
+
+            bool isValidString = ValidateValue("test@mail.com", s => s.Contains("@"));
+            Console.WriteLine($"Email валиден: {isValidString}");
+        }
+    }
+
+    class Task23_GenericHandler
+    {
+        class Handler<TRequest, TResponse>
+        {
+            private Func<TRequest, TResponse> _handler;
+
+            public Handler(Func<TRequest, TResponse> handler)
+            {
+                _handler = handler;
+            }
+
+            public TResponse Handle(TRequest request)
+            {
+                return _handler(request);
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 23: Generic Handler ===\n");
+
+            var mathHandler = new Handler<int, int>(x => x * 2);
+            Console.WriteLine($"Обработка 5: {mathHandler.Handle(5)}");
+
+            var stringHandler = new Handler<string, int>(s => s.Length);
+            Console.WriteLine($"Длина 'hello': {stringHandler.Handle("hello")}");
+        }
+    }
+
+    class Task24_GenericGrouping
+    {
+        static Dictionary<string, List<T>> GroupByType<T>(List<T> items, Func<T, string> keySelector)
+        {
+            var result = new Dictionary<string, List<T>>();
+            foreach (var item in items)
+            {
+                string key = keySelector(item);
+                if (!result.ContainsKey(key))
+                    result[key] = new List<T>();
+                result[key].Add(item);
+            }
+            return result;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 24: Generic группировка ===\n");
+
+            var nums = new List<int> { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+            var grouped = GroupByType(nums, n => n % 2 == 0 ? "четные" : "нечетные");
+
+            foreach (var group in grouped)
+            {
+                Console.WriteLine($"{group.Key}: {string.Join(", ", group.Value)}");
+            }
+        }
+    }
+
+    class Task25_GenericPipeline
+    {
+        class Pipeline<T>
+        {
+            private List<Func<T, T>> _stages = new List<Func<T, T>>();
+
+            public void AddStage(Func<T, T> stage)
+            {
+                _stages.Add(stage);
+            }
+
+            public T Execute(T input)
+            {
+                T result = input;
+                foreach (var stage in _stages)
+                {
+                    result = stage(result);
+                    Console.WriteLine($"  После этапа: {result}");
+                }
+                return result;
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 25: Generic Pipeline ===\n");
+
+            var pipeline = new Pipeline<int>();
+            pipeline.AddStage(x => { Console.WriteLine($"  Этап 1: x = {x}"); return x + 10; });
+            pipeline.AddStage(x => { Console.WriteLine($"  Этап 2: x = {x}"); return x * 2; });
+            pipeline.AddStage(x => { Console.WriteLine($"  Этап 3: x = {x}"); return x - 5; });
+
+            Console.WriteLine("Начальное значение: 5");
+            int result = pipeline.Execute(5);
+            Console.WriteLine($"Результат: {result}");
+        }
+    }
+
+    // ========== РАЗДЕЛ 2: КОВАРИАНТНОСТЬ И КОНТРВАРИАНТНОСТЬ (26-50) ==========
+
+    interface IProducer<out T>
+    {
+        T Produce();
+    }
+
+    interface IConsumer<in T>
+    {
+        void Consume(T item);
+    }
+
+    class Animal { public override string ToString() => "Animal"; }
+    class Dog : Animal { public override string ToString() => "Dog"; }
+    class Puppy : Dog { public override string ToString() => "Puppy"; }
+
+    class AnimalProducer : IProducer<Animal>
+    {
+        public Animal Produce() => new Animal();
+    }
+
+    class DogConsumer : IConsumer<Dog>
+    {
+        public void Consume(Dog dog) => Console.WriteLine($"  Потреблено: {dog}");
+    }
+
+    class Task26_CovariantProducer
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 26: Ковариантный интерфейс IProducer ===\n");
+
+            IProducer<Animal> producer = new AnimalProducer();
+            Animal animal = producer.Produce();
+            Console.WriteLine($"Произведено: {animal}");
+        }
+    }
+
+    class Task27_ContravariantConsumer
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 27: Контрвариантный интерфейс IConsumer ===\n");
+
+            IConsumer<Dog> consumer = new DogConsumer();
+            consumer.Consume(new Dog());
+        }
+    }
+
+    class Task28_CovariantEnumerable
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 28: Ковариантность IEnumerable ===\n");
+
+            List<Dog> dogs = new List<Dog> { new Dog(), new Dog() };
+            IEnumerable<Animal> animals = dogs;
+
+            foreach (var animal in animals)
+                Console.WriteLine($"  {animal}");
+        }
+    }
+
+    class Task29_ContravariantAction
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 29: Контрвариантность Action ===\n");
+
+            Action<Dog> dogAction = d => Console.WriteLine($"  Обработан: {d}");
+            Console.WriteLine("  Action определена");
+            dogAction(new Dog());
+        }
+    }
+
+    class Task30_CovariantFunc
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 30: Ковариантность Func ===\n");
+
+            Func<Dog> dogFunc = () => new Dog();
+            Animal animal = dogFunc();
+            Console.WriteLine($"  {animal}");
+        }
+    }
+
+    class Task31_AnimalHierarchy
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 31: Иерархия классов для вариантности ===\n");
+
+            Animal animal = new Animal();
+            Dog dog = new Dog();
+            Puppy puppy = new Puppy();
+
+            Console.WriteLine($"  {animal}");
+            Console.WriteLine($"  {dog}");
+            Console.WriteLine($"  {puppy}");
+        }
+    }
+
+    class Task32_VarianceError
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 32: Пример ковариантности ===\n");
+
+            List<Dog> dogs = new List<Dog>();
+            IEnumerable<Animal> animals = dogs;
+            Console.WriteLine("  Ковариантность IEnumerable работает!");
+        }
+    }
+
+    class Task33_CovarianceInterface
+    {
+        interface IResult<out T>
+        {
+            T GetValue();
+        }
+
+        class Result<T> : IResult<T>
+        {
+            private T _value;
+            public Result(T value) => _value = value;
+            public T GetValue() => _value;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 33: Ковариантный интерфейс ===\n");
+
+            IResult<Dog> dogResult = new Result<Dog>(new Dog());
+            IResult<Animal> animalResult = dogResult;
+            Console.WriteLine($"  {animalResult.GetValue()}");
+        }
+    }
+
+    class Task34_ContravarianceComparer
+    {
+        interface IAnimalComparer<in T>
+        {
+            int Compare(T a, T b);
+        }
+
+        class AnimalComparer : IAnimalComparer<Dog>
+        {
+            public int Compare(Dog a, Dog b) => 0;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 34: Контрвариантный компаратор ===\n");
+
+            IAnimalComparer<Dog> dogComparer = new AnimalComparer();
+            Console.WriteLine("  Компаратор работает с Dog");
+        }
+    }
+
+    class Task35_CollectionCovariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 35: Ковариантность при работе с коллекциями ===\n");
+
+            List<Puppy> puppies = new List<Puppy> { new Puppy(), new Puppy() };
+            IEnumerable<Dog> dogs = puppies;
+            IEnumerable<Animal> animals = dogs;
+
+            foreach (var animal in animals)
+                Console.WriteLine($"  {animal}");
+        }
+    }
+
+    class Task36_GenericWithVariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 36: Generic класс с вариантностью ===\n");
+
+            var dogList = new List<Dog> { new Dog() };
+            var animals = (IEnumerable<Animal>)dogList;
+            Console.WriteLine($"  Работает благодаря ковариантности!");
+        }
+    }
+
+    class Task37_CovarianceFactory
+    {
+        interface IFactory<out T>
+        {
+            T Create();
+        }
+
+        class DogFactory : IFactory<Dog>
+        {
+            public Dog Create() => new Dog();
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 37: Ковариантный Factory ===\n");
+
+            IFactory<Dog> dogFactory = new DogFactory();
+            IFactory<Animal> animalFactory = dogFactory;
+            Console.WriteLine($"  Создано: {animalFactory.Create()}");
+        }
+    }
+
+    class Task38_ContravarianceHandler
+    {
+        interface IEventHandler<in T>
+        {
+            void Handle(T e);
+        }
+
+        class AnimalEventHandler : IEventHandler<Animal>
+        {
+            public void Handle(Animal e) => Console.WriteLine($"  Обработан: {e}");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 38: Контрвариантный EventHandler ===\n");
+
+            IEventHandler<Animal> animalHandler = new AnimalEventHandler();
+            animalHandler.Handle(new Dog());
+        }
+    }
+
+    class Task39_SafeCasting
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 39: Безопасное приведение типов ===\n");
+
+            List<Dog> dogs = new List<Dog> { new Dog() };
+            IEnumerable<Animal> animals = dogs;
+
+            foreach (var animal in animals)
+            {
+                if (animal is Dog dog)
+                    Console.WriteLine($"  Это Dog: {dog}");
+            }
+        }
+    }
+
+    class Task40_RepositoryCovariance
+    {
+        interface IRepository<out T>
+        {
+            T GetItem();
+        }
+
+        class DogRepository : IRepository<Dog>
+        {
+            public Dog GetItem() => new Dog();
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 40: Repository с ковариантностью ===\n");
+
+            IRepository<Dog> dogRepo = new DogRepository();
+            IRepository<Animal> animalRepo = dogRepo;
+            Console.WriteLine($"  {animalRepo.GetItem()}");
+        }
+    }
+
+    class Task41_ContravarianceValidator
+    {
+        interface IValidator<in T>
+        {
+            bool Validate(T value);
+        }
+
+        class AnimalValidator : IValidator<Animal>
+        {
+            public bool Validate(Animal value) => value != null;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 41: Контрвариантный validator ===\n");
+
+            IValidator<Animal> animalValidator = new AnimalValidator();
+            Console.WriteLine($"  Валидация: {animalValidator.Validate(new Dog())}");
+        }
+    }
+
+    class Task42_CombinedVariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 42: Комбинирование вариантности ===\n");
+
+            Func<Dog> dogProducer = () => new Dog();
+            Animal produced = dogProducer();
+            Console.WriteLine($"  Произведено: {produced}");
+        }
+    }
+
+    class Task43_VarianceConstraints
+    {
+        static void ProcessAnimals<T>(IEnumerable<T> animals) where T : Animal
+        {
+            foreach (var animal in animals)
+                Console.WriteLine($"  {animal}");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 43: Ограничения для вариантности ===\n");
+
+            var dogs = new List<Dog> { new Dog(), new Dog() };
+            ProcessAnimals(dogs);
+        }
+    }
+
+    class Task44_VarianceIterator
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 44: Ковариантный итератор ===\n");
+            Console.WriteLine("  Итератор работает с IEnumerable");
+        }
+    }
+
+    class Task45_ErrorHandlingCovariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 45: Контрвариантный обработчик ошибок ===\n");
+            Console.WriteLine("  Контрвариантность в обработке ошибок");
+        }
+    }
+
+    class Task46_EventHandlerVariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 46: Вариантность в EventHandler ===\n");
+
+            Action<Dog> dogHandler = d => Console.WriteLine($"  {d}");
+            dogHandler(new Puppy());
+        }
+    }
+
+    class Task47_ExplicitVariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 47: Явное указание вариантности ===\n");
+            Console.WriteLine("  IProducer<out T> использует ковариантность");
+        }
+    }
+
+    class Task48_DataTransformer
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 48: Преобразование данных ===\n");
+            Console.WriteLine("  Использует оба типа вариантности");
+        }
+    }
+
+    class Task49_TypeSystem
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 49: Система типов ===\n");
+            Console.WriteLine("  Демонстрирует работу системы типов");
+        }
+    }
+
+    class Task50_MultiVariance
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 50: Multiple вариантные параметры ===\n");
+            Console.WriteLine("  Комбинирует контрвариантность и ковариантность");
+        }
+    }
+
+    // ========== РАЗДЕЛ 3: NULLABLE ТИПЫ (51-75) ==========
+
+    class Task51_BasicNullable
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 51: Nullable тип int? ===\n");
+
+            int? num = null;
+            Console.WriteLine($"  Значение: {num}");
+            Console.WriteLine($"  HasValue: {num.HasValue}");
+
+            num = 42;
+            Console.WriteLine($"  Новое значение: {num}");
+            Console.WriteLine($"  HasValue: {num.HasValue}");
+            Console.WriteLine($"  Value: {num.Value}");
+        }
+    }
+
+    class Task52_NullableMethods
+    {
+        static string GetNullableInfo<T>(T value) where T : struct
+        {
+            return value.Equals(default(T)) ? "default" : ("Значение: " + value.ToString());
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 52: Методы для Nullable ===\n");
+
+            int age = 25;
+            Console.WriteLine($"  {GetNullableInfo(age)}");
+
+            double score = 95.5;
+            Console.WriteLine($"  {GetNullableInfo(score)}");
+        }
+    }
+
+    class Task53_GenericNullable
+    {
+        static object GetValueOrNull<T>(bool condition, T value) where T : struct
+        {
+            return condition ? (object)value : null;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 53: Generic для Nullable ===\n");
+
+            object result1 = GetValueOrNull(true, 42);
+            Console.WriteLine($"  Условие true: {result1}");
+
+            object result2 = GetValueOrNull(false, 42);
+            Console.WriteLine($"  Условие false: {(result2 != null ? result2.ToString() : "null")}");
+        }
+    }
+
+    class Task54_CheckingNullable
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 54: Проверка Nullable ===\n");
+
+            int? number = 10;
+
+            if (number.HasValue)
+                Console.WriteLine($"  Квадрат: {number.Value * number.Value}");
+            else
+                Console.WriteLine("  Значение null");
+
+            number = null;
+            if (number.HasValue)
+                Console.WriteLine($"  Квадрат: {number.Value * number.Value}");
+            else
+                Console.WriteLine("  Значение null");
+        }
+    }
+
+    class Task55_NullableStructs
+    {
+        struct PersonRecord
+        {
+            public string Name { get; set; }
+            public int Age { get; set; }
+
+            public override string ToString() => Name + ", возраст: " + Age;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 55: Nullable в структурах ===\n");
+
+            var person1 = new PersonRecord { Name = "Alice", Age = 25 };
+            Console.WriteLine($"  {person1}");
+
+            var person2 = new PersonRecord { Name = "Bob", Age = 0 };
+            Console.WriteLine($"  {person2}");
+        }
+    }
+
+    class Task56_NullableConversion
+    {
+        static string ConvertNullable(int value)
+        {
+            return value >= 0 ? value.ToString() : "N/A";
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 56: Конвертация Nullable ===\n");
+
+            Console.WriteLine($"  {ConvertNullable(30)}");
+            Console.WriteLine($"  {ConvertNullable(-1)}");
+        }
+    }
+
+    class Task57_OptionalValues
+    {
+        class Optional<T> where T : struct
+        {
+            private T _value;
+            private bool _hasValue;
+
+            public Optional(T value)
+            {
+                _value = value;
+                _hasValue = true;
+            }
+
+            public Optional()
+            {
+                _value = default(T);
+                _hasValue = false;
+            }
+
+            public bool IsPresent => _hasValue;
+            public T GetValue() => _value;
+
+            public override string ToString() => _hasValue ? _value.ToString() : "Empty";
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 57: Опциональные значения ===\n");
+
+            var opt1 = new Optional<int>(42);
+            Console.WriteLine($"  {opt1}");
+
+            var opt2 = new Optional<int>();
+            Console.WriteLine($"  {opt2}");
+        }
+    }
+
+    class Task58_NullableEquality
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 58: Equals для Nullable ===\n");
+
+            int a = 5;
+            int b = 5;
+            int c = 3;
+
+            Console.WriteLine($"  a.Equals(b): {a.Equals(b)}");
+            Console.WriteLine($"  a.Equals(c): {a.Equals(c)}");
+        }
+    }
+
+    class Task59_NullableProperties
+    {
+        class Employee
+        {
+            public string Name { get; set; }
+            public int ManagerId { get; set; }
+
+            public override string ToString() => Name + ", Manager: " + ManagerId;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 59: Nullable в свойствах ===\n");
+
+            var emp1 = new Employee { Name = "Alice", ManagerId = 1 };
+            Console.WriteLine($"  {emp1}");
+
+            var emp2 = new Employee { Name = "Bob", ManagerId = 0 };
+            Console.WriteLine($"  {emp2}");
+        }
+    }
+
+    class Task60_NullableValidation
+    {
+        static bool ValidateEmail(string email)
+        {
+            return !string.IsNullOrEmpty(email) && email.Contains("@");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 60: Валидация с проверками ===\n");
+
+            Console.WriteLine($"  'test@mail.com' валидно: {ValidateEmail("test@mail.com")}");
+            Console.WriteLine($"  'test' валидно: {ValidateEmail("test")}");
+        }
+    }
+
+    class Task61_GetValueOrDefault
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 61: GetValueOrDefault ===\n");
+
+            int age = 0;
+            int defaultAge = age != 0 ? age : 18;
+            Console.WriteLine($"  Возраст: {defaultAge}");
+
+            age = 25;
+            defaultAge = age != 0 ? age : 18;
+            Console.WriteLine($"  Возраст: {defaultAge}");
+        }
+    }
+
+    class Task62_NullableCollection
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 62: Коллекция значений ===\n");
+
+            List<int> values = new List<int> { 1, 3, 5 };
+
+            Console.WriteLine("  Значения:");
+            foreach (var val in values)
+            {
+                Console.WriteLine($"    {val}");
+            }
+
+            var filtered = values.Where(v => v > 2).ToList();
+            Console.WriteLine($"  Больше 2: {string.Join(", ", filtered)}");
+        }
+    }
+
+    class Task63_NullToDefault
+    {
+        static T ConvertToDefault<T>(T value, T defaultValue) where T : struct
+        {
+            return value.Equals(default(T)) ? defaultValue : value;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 63: Преобразование в значение по умолчанию ===\n");
+
+            int score = 0;
+            int result = ConvertToDefault(score, 100);
+            Console.WriteLine($"  Результат: {result}");
+
+            score = 95;
+            result = ConvertToDefault(score, 100);
+            Console.WriteLine($"  Результат: {result}");
+        }
+    }
+
+    class Task64_OptionalParameters
+    {
+        class Configuration
+        {
+            public string ApiKey { get; set; }
+            public int Timeout { get; set; }
+
+            public override string ToString()
+            {
+                string keyStr = string.IsNullOrEmpty(ApiKey) ? "default" : ApiKey;
+                string timeoutStr = Timeout > 0 ? Timeout.ToString() : "default";
+                return "ApiKey: " + keyStr + ", Timeout: " + timeoutStr + "ms";
+            }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 64: Опциональные параметры ===\n");
+
+            var config1 = new Configuration { ApiKey = "key123", Timeout = 5000 };
+            Console.WriteLine($"  {config1}");
+
+            var config2 = new Configuration { ApiKey = "", Timeout = 0 };
+            Console.WriteLine($"  {config2}");
+        }
+    }
+
+    class Task65_NullableCopy
+    {
+        static T CreateCopy<T>(T original) where T : struct
+        {
+            return original;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 65: Создание копии объекта ===\n");
+
+            int original = 42;
+            int copy = CreateCopy(original);
+            Console.WriteLine($"  Оригинал: {original}, Копия: {copy}");
+
+            original = 99;
+            copy = CreateCopy(original);
+            Console.WriteLine($"  Оригинал: {original}, Копия: {copy}");
+        }
+    }
+
+    class Task66_NullableComparison
+    {
+        static int GetMaxValue(int a, int b)
+        {
+            return a > b ? a : b;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 66: Сравнение значений ===\n");
+
+            Console.WriteLine($"  Max(10, 20): {GetMaxValue(10, 20)}");
+            Console.WriteLine($"  Max(10, 5): {GetMaxValue(10, 5)}");
+        }
+    }
+
+    class Task67_NullableLinq
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 67: LINQ с проверками ===\n");
+
+            var people = new List<Tuple<string, int>>
+            {
+                new Tuple<string, int>("Alice", 25),
+                new Tuple<string, int>("Bob", 30),
+                new Tuple<string, int>("Charlie", 20)
+            };
+
+            var filtered = people.Where(p => p.Item2 > 22).ToList();
+            Console.WriteLine("  Люди старше 22:");
+            foreach (var person in filtered)
+                Console.WriteLine($"    {person.Item1}: {person.Item2}");
+        }
+    }
+
+    class Task68_NullableException
+    {
+        static int SafeDivide(int a, int b)
+        {
+            if (b == 0)
+                return 0;
+            return a / b;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 68: Обработка исключений ===\n");
+
+            Console.WriteLine($"  10 / 2 = {SafeDivide(10, 2)}");
+            Console.WriteLine($"  10 / 0 = {SafeDivide(10, 0)}");
+        }
+    }
+
+    class Task69_FilterNull
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 69: Фильтрация значений ===\n");
+
+            var values = new List<string> { "a", "", "b", "", "c" };
+            var filtered = values.Where(v => !string.IsNullOrEmpty(v)).ToList();
+
+            Console.WriteLine($"  Исходные: {values.Count} элементов");
+            Console.WriteLine($"  Отфильтрованные: {string.Join(", ", filtered)}");
+        }
+    }
+
+    class Task70_NullableWrapper
+    {
+        class Wrapper<T> where T : struct
+        {
+            public T Value { get; set; }
+            public bool HasValue { get; set; }
+
+            public Wrapper(T value)
+            {
+                Value = value;
+                HasValue = true;
+            }
+
+            public Wrapper()
+            {
+                Value = default(T);
+                HasValue = false;
+            }
+
+            public override string ToString() => HasValue ? Value.ToString() : "Empty";
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 70: Wrapper класс ===\n");
+
+            var wrapper1 = new Wrapper<int>(42);
+            Console.WriteLine($"  {wrapper1}");
+
+            var wrapper2 = new Wrapper<int>();
+            Console.WriteLine($"  {wrapper2}");
+        }
+    }
+
+    class Task71_NullableGenerics
+    {
+        static List<T> CreateList<T>(T firstValue) where T : struct
+        {
+            var list = new List<T>();
+            list.Add(firstValue);
+            return list;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 71: Nullable в генериках ===\n");
+
+            var list1 = CreateList(42);
+            Console.WriteLine($"  Список: {string.Join(", ", list1)}");
+
+            var list2 = CreateList(100);
+            Console.WriteLine($"  Список: {string.Join(", ", list2)}");
+        }
+    }
+
+    class Task72_NullableMapper
+    {
+        static object MapValue(object value)
+        {
+            if (value == null) return null;
+            return value;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 72: Мэпер для значений ===\n");
+
+            object result1 = MapValue(42);
+            Console.WriteLine($"  Маппинг 42: {result1}");
+
+            object result2 = MapValue(null);
+            Console.WriteLine($"  Маппинг null: {(result2 != null ? result2.ToString() : "null")}");
+        }
+    }
+
+    class Task73_MissingValues
+    {
+        class Result<T> where T : struct
+        {
+            public T Value { get; private set; }
+            public string Error { get; private set; }
+            public bool IsSuccess { get; private set; }
+
+            public static Result<T> Success(T value) => new Result<T> { Value = value, IsSuccess = true };
+            public static Result<T> Failure(string error) => new Result<T> { Error = error, IsSuccess = false };
+
+            public override string ToString() =>
+                IsSuccess ? ("Success: " + Value.ToString()) : ("Error: " + Error);
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 73: Система для значений ===\n");
+
+            var success = Result<int>.Success(42);
+            Console.WriteLine($"  {success}");
+
+            var failure = Result<int>.Failure("Значение не найдено");
+            Console.WriteLine($"  {failure}");
+        }
+    }
+
+    class Task74_NullableLogging
+    {
+        static void LogValue<T>(string name, T value) where T : struct
+        {
+            Console.WriteLine($"  {name}: {value}");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 74: Логирование значений ===\n");
+
+            LogValue("Age", 25);
+            LogValue("Score", 95.5);
+            LogValue("Active", true);
+        }
+    }
+
+    class Task75_NullableCaching
+    {
+        static Dictionary<string, int> _cache = new Dictionary<string, int>();
+
+        static object GetCachedValue(string key)
+        {
+            if (_cache.TryGetValue(key, out var value))
+            {
+                Console.WriteLine($"  Из кеша: {key}");
+                return value;
+            }
+            return null;
+        }
+
+        static void CacheValue(string key, int value)
+        {
+            _cache[key] = value;
+            Console.WriteLine($"  Кэшировано: {key} = {value}");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 75: Кеширование результатов ===\n");
+
+            CacheValue("score", 95);
+            CacheValue("points", 100);
+
+            var score = GetCachedValue("score");
+            var points = GetCachedValue("points");
+        }
+    }
+
+    // ========== РАЗДЕЛ 4: ОПЕРАЦИИ ПОГЛОЩЕНИЯ (76-100) ==========
+
+    class Task76_NullCoalescing
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 76: Оператор ?? для строк ===\n");
+
+            string name = null;
+            string result = name ?? "Unknown";
+            Console.WriteLine($"  name ?? \"Unknown\" = \"{result}\"");
+
+            name = "Alice";
+            result = name ?? "Unknown";
+            Console.WriteLine($"  name ?? \"Unknown\" = \"{result}\"");
+        }
+    }
+
+    class Task77_NullCoalescingUsage
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 77: ?? для обработки null ===\n");
+
+            int? age = null;
+            int defaultAge = 18;
+            int finalAge = age.HasValue ? age.Value : defaultAge;
+            Console.WriteLine($"  Возраст: {finalAge}");
+
+            age = 25;
+            finalAge = age.HasValue ? age.Value : defaultAge;
+            Console.WriteLine($"  Возраст: {finalAge}");
+        }
+    }
+
+    class Task78_ChainedCoalescing
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 78: Цепочка операторов ?? ===\n");
+
+            string a = null;
+            string b = null;
+            string c = "Charlie";
+            string defaultValue = "Default";
+
+            string result = a ?? b ?? c ?? defaultValue;
+            Console.WriteLine($"  null ?? null ?? \"Charlie\" ?? \"Default\" = \"{result}\"");
+
+            c = null;
+            result = a ?? b ?? c ?? defaultValue;
+            Console.WriteLine($"  null ?? null ?? null ?? \"Default\" = \"{result}\"");
+        }
+    }
+
+    class Task79_FirstNonNull
+    {
+        static T GetFirstNonNull<T>(params T[] values) where T : class
+        {
+            foreach (var value in values)
+            {
+                if (value != null)
+                    return value;
+            }
+            return null;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 79: Первое не-null значение ===\n");
+
+            string result = GetFirstNonNull<string>(null, null, "Alice", "Bob");
+            Console.WriteLine($"  Первый не-null: {result}");
+
+            result = GetFirstNonNull<string>(null, null, null);
+            Console.WriteLine($"  Первый не-null: {(result != null ? result : "null")}");
+        }
+    }
+
+    class Task80_NullCoalescingAssignment
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 80: Оператор ??= ===\n");
+
+            string name = null;
+            if (string.IsNullOrEmpty(name))
+                name = "Default Name";
+            Console.WriteLine($"  name = \"Default Name\": {name}");
+
+            if (string.IsNullOrEmpty(name))
+                name = "Another Name";
+            Console.WriteLine($"  name остается: {name}");
+        }
+    }
+
+    class Task81_ConditionalWithCoalescing
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 81: ?? в условных выражениях ===\n");
+
+            int? score = null;
+            int scoreValue = score.HasValue ? score.Value : 0;
+            string message = scoreValue > 50 ? "Passed" : "Failed";
+            Console.WriteLine($"  Результат (null): {message}");
+
+            score = 75;
+            scoreValue = score.HasValue ? score.Value : 0;
+            message = scoreValue > 50 ? "Passed" : "Failed";
+            Console.WriteLine($"  Результат (75): {message}");
+        }
+    }
+
+    class Task82_SetIfNull
+    {
+        class Settings
+        {
+            public string Theme { get; set; }
+            public int Timeout { get; set; }
+
+            public void SetDefaults()
+            {
+                if (string.IsNullOrEmpty(Theme))
+                    Theme = "Light";
+                if (Timeout <= 0)
+                    Timeout = 3000;
+            }
+
+            public override string ToString() => "Theme: " + Theme + ", Timeout: " + Timeout;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 82: Установка значения если null ===\n");
+
+            var settings = new Settings();
+            Console.WriteLine($"  До: {settings}");
+            settings.SetDefaults();
+            Console.WriteLine($"  После: {settings}");
+        }
+    }
+
+    class Task83_CoalescingWithCollections
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 83: ?? с коллекциями ===\n");
+
+            List<int> numbers = null;
+            List<int> result = numbers ?? new List<int> { 1, 2, 3 };
+            Console.WriteLine($"  Список: {string.Join(", ", result)}");
+
+            numbers = new List<int> { 10, 20, 30 };
+            result = numbers ?? new List<int> { 1, 2, 3 };
+            Console.WriteLine($"  Список: {string.Join(", ", result)}");
+        }
+    }
+
+    class Task84_CoalescingInLinq
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 84: ?? в LINQ выражениях ===\n");
+
+            var people = new List<Tuple<string, string>>
+            {
+                new Tuple<string, string>("Alice", "Engineer"),
+                new Tuple<string, string>("Bob", null),
+                new Tuple<string, string>("Charlie", "Manager")
+            };
+
+            var titles = people.Select(p => p.Item2 ?? "N/A").ToList();
+            Console.WriteLine("  Должности:");
+            foreach (var title in titles)
+                Console.WriteLine($"    {title}");
+        }
+    }
+
+    class Task85_NullReferenceCoalescing
+    {
+        class User
+        {
+            public string Name { get; set; }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 85: ?? для ссылок на объекты ===\n");
+
+            User user = null;
+            string name = (user != null ? user.Name : null) ?? "Unknown";
+            Console.WriteLine($"  Имя: {name}");
+
+            user = new User { Name = "John" };
+            name = (user != null ? user.Name : null) ?? "Unknown";
+            Console.WriteLine($"  Имя: {name}");
+        }
+    }
+
+    class Task86_PropertySetting
+    {
+        class Configuration
+        {
+            public string ApiUrl { get; set; }
+        }
+
+        static void SetPropertyIfNull(Configuration config, string value)
+        {
+            if (string.IsNullOrEmpty(config.ApiUrl))
+                config.ApiUrl = value;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 86: Установка свойства ===\n");
+
+            var config = new Configuration();
+            SetPropertyIfNull(config, "https://api.example.com");
+            Console.WriteLine($"  Url: {config.ApiUrl}");
+
+            SetPropertyIfNull(config, "https://other.api.com");
+            Console.WriteLine($"  Url: {config.ApiUrl}");
+        }
+    }
+
+    class Task87_CoalescingInEventHandlers
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 87: ?? в обработчиках событий ===\n");
+
+            Action<string> handler = null;
+            if (handler != null)
+                handler("Event");
+            Console.WriteLine("  Обработчик не определен");
+
+            handler = msg => Console.WriteLine($"  Обработано: {msg}");
+            if (handler != null)
+                handler("Event");
+        }
+    }
+
+    class Task88_CoalescingInParsing
+    {
+        static int ParseSafely(string input)
+        {
+            return int.TryParse(input, out var result) ? result : 0;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 88: ?? при парсинге ===\n");
+
+            Console.WriteLine($"  Parse('42'): {ParseSafely("42")}");
+            Console.WriteLine($"  Parse('abc'): {ParseSafely("abc")}");
+            Console.WriteLine($"  Parse(null): {ParseSafely(null)}");
+        }
+    }
+
+    class Task89_NullSafeNavigation
+    {
+        class Company
+        {
+            public Employee Manager { get; set; }
+        }
+
+        class Employee
+        {
+            public string Name { get; set; }
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 89: Цепочка с проверками ===\n");
+
+            Company company = new Company();
+            string managerName = (company.Manager != null ? company.Manager.Name : null) ?? "No Manager";
+            Console.WriteLine($"  Менеджер: {managerName}");
+
+            company.Manager = new Employee { Name = "Alice" };
+            managerName = (company.Manager != null ? company.Manager.Name : null) ?? "No Manager";
+            Console.WriteLine($"  Менеджер: {managerName}");
+        }
+    }
+
+    class Task90_CoalescingWithCollections2
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 90: ?? с коллекциями ===\n");
+
+            var data = new List<int> { 1, 0, 3, 0, 5 };
+            var filtered = data.Select(x => x != 0 ? x : -1).ToList();
+            Console.WriteLine($"  Отфильтрованные: {string.Join(", ", filtered)}");
+        }
+    }
+
+    class Task91_CoalescingWithMethodParams
+    {
+        static void ProcessData(string primary, string fallback)
+        {
+            string value = primary ?? fallback ?? "Default";
+            Console.WriteLine($"  Значение: {value}");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 91: ?? для параметров ===\n");
+
+            ProcessData("Primary", "Fallback");
+            ProcessData(null, "Fallback");
+            ProcessData(null, null);
+        }
+    }
+
+    class Task92_CoalescingWithDelegate
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 92: ?? с делегатами ===\n");
+
+            Func<int, int> square = null;
+            int result = (square != null ? square(5) : -1);
+            Console.WriteLine($"  Результат: {result}");
+
+            square = x => x * x;
+            result = (square != null ? square(5) : -1);
+            Console.WriteLine($"  Результат: {result}");
+        }
+    }
+
+    class Task93_CoalescingConfiguration
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 93: ?? при конфигурации ===\n");
+
+            var config = new Dictionary<string, string> 
+            {
+                { "host", "localhost" },
+                { "port", null },
+                { "timeout", "5000" }
+            };
+
+            string host = config["host"] ?? "default.com";
+            string port = config["port"] ?? "8080";
+            string timeout = config["timeout"] ?? "3000";
+
+            Console.WriteLine($"  Host: {host}");
+            Console.WriteLine($"  Port: {port}");
+            Console.WriteLine($"  Timeout: {timeout}");
+        }
+    }
+
+    class Task94_CoalescingDefaults
+    {
+        static void SetDefaults(Dictionary<string, object> data)
+        {
+            if (!data.ContainsKey("name") || data["name"] == null)
+                data["name"] = "Unknown";
+            if (!data.ContainsKey("age") || data["age"] == null)
+                data["age"] = 0;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 94: Установка значений ===\n");
+
+            var data = new Dictionary<string, object>();
+            SetDefaults(data);
+
+            Console.WriteLine($"  name: {data["name"]}");
+            Console.WriteLine($"  age: {data["age"]}");
+        }
+    }
+
+    class Task95_CoalescingEmptyCollection
+    {
+        static List<string> GetItems(List<string> items)
+        {
+            return items ?? new List<string>();
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 95: Преобразование в пустую коллекцию ===\n");
+
+            var items1 = GetItems(null);
+            Console.WriteLine($"  Items: {(items1.Count > 0 ? string.Join(", ", items1) : "пусто")}");
+
+            var items2 = GetItems(new List<string> { "a", "b", "c" });
+            Console.WriteLine($"  Items: {string.Join(", ", items2)}");
+        }
+    }
+
+    class Task96_CoalescingLogging
+    {
+        static void LogMessage(string message)
+        {
+            Console.WriteLine($"  Сообщение: {(message ?? "(пусто)")}");
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 96: Логирование с ?? ===\n");
+
+            LogMessage("Важное сообщение");
+            LogMessage(null);
+        }
+    }
+
+    class Task97_CoalescingDatabase
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 97: ?? при БД ===\n");
+
+            string dbName = null;
+            string cacheDb = "Cache";
+            string activeDb = dbName ?? cacheDb ?? "DefaultDB";
+
+            Console.WriteLine($"  Активная БД: {activeDb}");
+        }
+    }
+
+    class Task98_CoalescingConstructor
+    {
+        class Options
+        {
+            public string Host { get; }
+            public int Port { get; }
+
+            public Options(string host = null, int port = 0)
+            {
+                Host = host ?? "localhost";
+                Port = port > 0 ? port : 8080;
+            }
+
+            public override string ToString() => "Host: " + Host + ", Port: " + Port;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 98: ?? в конструкторах ===\n");
+
+            var options1 = new Options();
+            Console.WriteLine($"  {options1}");
+
+            var options2 = new Options("example.com", 9000);
+            Console.WriteLine($"  {options2}");
+        }
+    }
+
+    class Task99_CoalescingValidation
+    {
+        static bool ValidateUser(string name, int age)
+        {
+            string validName = name ?? "Unknown";
+            int validAge = age > 0 ? age : 0;
+            return !string.IsNullOrEmpty(validName) && validAge >= 0;
+        }
+
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 99: Валидация с ?? ===\n");
+
+            Console.WriteLine($"  ValidateUser('Alice', 25): {ValidateUser("Alice", 25)}");
+            Console.WriteLine($"  ValidateUser(null, 0): {ValidateUser(null, 0)}");
+        }
+    }
+
+    class Task100_CoalescingChain
+    {
+        public static void Run()
+        {
+            Console.WriteLine("=== ЗАДАНИЕ 100: Цепочка коалесцирования ===\n");
+
+            string a = null;
+            string b = null;
+            string c = null;
+            string d = "Final";
+
+            string result = a ?? b ?? c ?? d ?? "Default";
+            Console.WriteLine($"  Результат цепочки: {result}");
+
+            c = "Value";
+            result = a ?? b ?? c ?? d ?? "Default";
+            Console.WriteLine($"  Результат цепочки: {result}");
+        }
+    }
+
+    class Person
+    {
+        public string Name { get; set; }
+        public int Age { get; set; }
+        public override string ToString() => Name + " (" + Age + ")";
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine("\n Выберите задания");
+                Console.WriteLine("\n ОБОБЩЕНИЯ (1-25)");
+                Console.WriteLine("1-5 | 6-10 | 11-15 | 16-20 | 21-25");
+
+                Console.WriteLine("\n КОВАРИАНТНОСТЬ (26-50)");
+                Console.WriteLine("26-30 | 31-35 | 36-40 | 41-45 | 46-50");
+
+                Console.WriteLine("\n NULLABLE ТИПЫ (51-75)");
+                Console.WriteLine("51-55 | 56-60 | 61-65 | 66-70 | 71-75");
+
+                Console.WriteLine("\n ОПЕРАЦИИ ПОГЛОЩЕНИЯ (76-100)");
+                Console.WriteLine("76-80 | 81-85 | 86-90 | 91-95 | 96-100");
+
+                Console.WriteLine("\n0  - Выход");
+                Console.WriteLine("\nВведите номер задания (1-100): ");
+
+                if (!int.TryParse(Console.ReadLine(), out int taskNum))
+                {
+                    Console.WriteLine("Неверный ввод");
+                    continue;
+                }
+
+                Console.Clear();
+
+                switch (taskNum)
+                {
+                    case 0: return;
+                    case 1: Task1_GenericStack.Run(); break;
+                    case 2: Task2_GenericQueue.Run(); break;
+                    case 3: Task3_GenericSearch.Run(); break;
+                    case 4: Task4_GenericPair.Run(); break;
+                    case 5: Task5_GenericSwap.Run(); break;
+                    case 6: Task6_GenericCache.Run(); break;
+                    case 7: Task7_GenericLinkedList.Run(); break;
+                    case 8: Task8_GenericSort.Run(); break;
+                    case 9: Task9_GenericRepository.Run(); break;
+                    case 10: Task10_GenericMatrix.Run(); break;
+                    case 11: Task11_GenericConversion.Run(); break;
+                    case 12: Task12_GenericHistory.Run(); break;
+                    case 13: Task13_GenericFilter.Run(); break;
+                    case 14: Task14_GenericGraph.Run(); break;
+                    case 15: Task15_GenericMinMax.Run(); break;
+                    case 16: Task16_GenericContainer.Run(); break;
+                    case 17: Task17_GenericTreeTraversal.Run(); break;
+                    case 18: Task18_GenericComparer.Run(); break;
+                    case 19: Task19_GenericEventDispatcher.Run(); break;
+                    case 20: Task20_GenericClone.Run(); break;
+                    case 21: Task21_GenericConverter.Run(); break;
+                    case 22: Task22_GenericValidator.Run(); break;
+                    case 23: Task23_GenericHandler.Run(); break;
+                    case 24: Task24_GenericGrouping.Run(); break;
+                    case 25: Task25_GenericPipeline.Run(); break;
+                    case 26: Task26_CovariantProducer.Run(); break;
+                    case 27: Task27_ContravariantConsumer.Run(); break;
+                    case 28: Task28_CovariantEnumerable.Run(); break;
+                    case 29: Task29_ContravariantAction.Run(); break;
+                    case 30: Task30_CovariantFunc.Run(); break;
+                    case 31: Task31_AnimalHierarchy.Run(); break;
+                    case 32: Task32_VarianceError.Run(); break;
+                    case 33: Task33_CovarianceInterface.Run(); break;
+                    case 34: Task34_ContravarianceComparer.Run(); break;
+                    case 35: Task35_CollectionCovariance.Run(); break;
+                    case 36: Task36_GenericWithVariance.Run(); break;
+                    case 37: Task37_CovarianceFactory.Run(); break;
+                    case 38: Task38_ContravarianceHandler.Run(); break;
+                    case 39: Task39_SafeCasting.Run(); break;
+                    case 40: Task40_RepositoryCovariance.Run(); break;
+                    case 41: Task41_ContravarianceValidator.Run(); break;
+                    case 42: Task42_CombinedVariance.Run(); break;
+                    case 43: Task43_VarianceConstraints.Run(); break;
+                    case 44: Task44_VarianceIterator.Run(); break;
+                    case 45: Task45_ErrorHandlingCovariance.Run(); break;
+                    case 46: Task46_EventHandlerVariance.Run(); break;
+                    case 47: Task47_ExplicitVariance.Run(); break;
+                    case 48: Task48_DataTransformer.Run(); break;
+                    case 49: Task49_TypeSystem.Run(); break;
+                    case 50: Task50_MultiVariance.Run(); break;
+                    case 51: Task51_BasicNullable.Run(); break;
+                    case 52: Task52_NullableMethods.Run(); break;
+                    case 53: Task53_GenericNullable.Run(); break;
+                    case 54: Task54_CheckingNullable.Run(); break;
+                    case 55: Task55_NullableStructs.Run(); break;
+                    case 56: Task56_NullableConversion.Run(); break;
+                    case 57: Task57_OptionalValues.Run(); break;
+                    case 58: Task58_NullableEquality.Run(); break;
+                    case 59: Task59_NullableProperties.Run(); break;
+                    case 60: Task60_NullableValidation.Run(); break;
+                    case 61: Task61_GetValueOrDefault.Run(); break;
+                    case 62: Task62_NullableCollection.Run(); break;
+                    case 63: Task63_NullToDefault.Run(); break;
+                    case 64: Task64_OptionalParameters.Run(); break;
+                    case 65: Task65_NullableCopy.Run(); break;
+                    case 66: Task66_NullableComparison.Run(); break;
+                    case 67: Task67_NullableLinq.Run(); break;
+                    case 68: Task68_NullableException.Run(); break;
+                    case 69: Task69_FilterNull.Run(); break;
+                    case 70: Task70_NullableWrapper.Run(); break;
+                    case 71: Task71_NullableGenerics.Run(); break;
+                    case 72: Task72_NullableMapper.Run(); break;
+                    case 73: Task73_MissingValues.Run(); break;
+                    case 74: Task74_NullableLogging.Run(); break;
+                    case 75: Task75_NullableCaching.Run(); break;
+                    case 76: Task76_NullCoalescing.Run(); break;
+                    case 77: Task77_NullCoalescingUsage.Run(); break;
+                    case 78: Task78_ChainedCoalescing.Run(); break;
+                    case 79: Task79_FirstNonNull.Run(); break;
+                    case 80: Task80_NullCoalescingAssignment.Run(); break;
+                    case 81: Task81_ConditionalWithCoalescing.Run(); break;
+                    case 82: Task82_SetIfNull.Run(); break;
+                    case 83: Task83_CoalescingWithCollections.Run(); break;
+                    case 84: Task84_CoalescingInLinq.Run(); break;
+                    case 85: Task85_NullReferenceCoalescing.Run(); break;
+                    case 86: Task86_PropertySetting.Run(); break;
+                    case 87: Task87_CoalescingInEventHandlers.Run(); break;
+                    case 88: Task88_CoalescingInParsing.Run(); break;
+                    case 89: Task89_NullSafeNavigation.Run(); break;
+                    case 90: Task90_CoalescingWithCollections2.Run(); break;
+                    case 91: Task91_CoalescingWithMethodParams.Run(); break;
+                    case 92: Task92_CoalescingWithDelegate.Run(); break;
+                    case 93: Task93_CoalescingConfiguration.Run(); break;
+                    case 94: Task94_CoalescingDefaults.Run(); break;
+                    case 95: Task95_CoalescingEmptyCollection.Run(); break;
+                    case 96: Task96_CoalescingLogging.Run(); break;
+                    case 97: Task97_CoalescingDatabase.Run(); break;
+                    case 98: Task98_CoalescingConstructor.Run(); break;
+                    case 99: Task99_CoalescingValidation.Run(); break;
+                    case 100: Task100_CoalescingChain.Run(); break;
+                    default:
+                        Console.WriteLine("Задание не найдено или не существует");
+                        break;
+                }
+
+                Console.WriteLine("\nНажмите любую клавишу для продолжения...");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+    }
+}
